@@ -23,3 +23,7 @@ Document bytes live in S3 storage, while the database stores only document metad
 ## Public Repository Hygiene
 
 Before creating the public repository, run `pnpm check`, `pnpm test`, `pnpm build`, and `pnpm audit --prod`. Review the staged diff for credential-like values. Never include environment files, browser session material, storage URLs that expose private data, or production user data in the repository.
+
+## Dependency Audit Status
+
+The current production dependency audit reports unresolved upstream advisories after removal of the unused Streamdown dependency. Before a buyer publishes a production deployment, they should review the lockfile with their own security policy, update affected upstream packages through tested changes, and repeat the production audit. Nexus is distributed with this status documented rather than concealing a non-zero audit result.

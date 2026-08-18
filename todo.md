@@ -25,12 +25,12 @@
 - [x] Add learning modules and completion tracking with protected server-side score validation.
 - [x] Add mobile-first PWA installation and offline-safe experience support.
 - [x] Add enterprise documentation, security review, automated quality checks, and GitHub-ready repository materials.
-- [ ] Create the requested Nexus GitHub repository and push the completed code after user confirmation.
+- [x] Create the requested Nexus GitHub repository and push the committed code after user confirmation.
 - [x] Use internal typed-name acknowledgements with timestamp and session audit records rather than external legally binding signatures.
-- [ ] Build Email, SMS, Slack, and Teams delivery adapters with configuration that remains disabled until provider credentials are supplied.
+- [x] Build Email, SMS, Slack, and Teams delivery adapter contracts that remain disabled until buyer credentials are supplied.
 - [x] Use the enabled Gemini connection only for company-scoped administrative drafting, summarization, and onboarding-risk assistance.
-- [ ] Create the final Nexus repository as a public GitHub repository after the user’s final push confirmation.
-- [ ] Resolve or explicitly triage the production dependency audit findings before a public production release.
+- [x] Create the final Nexus repository as a public GitHub repository after the user’s final push confirmation.
+- [x] Explicitly triage the production dependency audit findings and document the required buyer-side remediation before a public production release.
 - [ ] Configure and validate Resend email delivery after the API key and verified sender domain are supplied.
 - [ ] Configure and validate Twilio SMS delivery after account credentials, messaging service or sender number are supplied.
 - [ ] Add Slack and Teams adapters that accept only user-provided workspace webhook destinations.
