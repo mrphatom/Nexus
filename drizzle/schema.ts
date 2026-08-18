@@ -25,6 +25,8 @@ export const onboardingSettings = mysqlTable("onboardingSettings", {
   companyName: varchar("companyName", { length: 120 }).notNull(),
   welcomeMessage: text("welcomeMessage").notNull(),
   logoUrl: varchar("logoUrl", { length: 2048 }),
+  welcomeVideoUrl: varchar("welcomeVideoUrl", { length: 2048 }),
+  welcomeVideoTitle: varchar("welcomeVideoTitle", { length: 160 }),
   durationDays: int("durationDays").notNull().default(30),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

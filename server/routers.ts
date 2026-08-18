@@ -63,6 +63,8 @@ export const appRouter = router({
           companyName: z.string().trim().min(1).max(120),
           welcomeMessage: z.string().trim().min(1).max(4000),
           logoUrl: z.string().trim().url().max(2048).nullable(),
+          welcomeVideoUrl: z.string().trim().url().max(2048).nullable(),
+          welcomeVideoTitle: z.string().trim().min(1).max(160).nullable(),
           durationDays: z.number().int().min(1).max(365),
         })
       )

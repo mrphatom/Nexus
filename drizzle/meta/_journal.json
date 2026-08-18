@@ -15,6 +15,13 @@
       "when": 1787074491417,
       "tag": "0001_married_vengeance",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1787075643836,
+      "tag": "0002_old_bullseye",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trpc } from "@/lib/trpc";
+import { getWelcomeVideoPresentation } from "@shared/welcomeVideo";
 import { Check, ChevronRight, Clock3, ExternalLink, LogOut, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -32,6 +33,7 @@ export default function EmployeePortal() {
 
   const { settings, sections, onboarding, progress, totalTasks, completedTasks } = dashboard.data;
   const completedSections = sections.filter(section => section.progress === 100).length;
+  const welcomeVideo = getWelcomeVideoPresentation(settings.welcomeVideoUrl);
   const elapsedDays = Math.max(
     1,
     Math.min(
@@ -96,6 +98,25 @@ export default function EmployeePortal() {
             </div>
           </div>
         </section>
+
+        {welcomeVideo && (
+          <section className="mt-8 overflow-hidden rounded-[26px] border border-[#17312c]/[0.08] bg-white shadow-[0_16px_36px_rgba(29,57,51,0.06)]">
+            <div className="grid lg:grid-cols-[0.82fr_1.18fr]">
+              <div className="flex flex-col justify-center bg-[#e8f0e9] p-7 sm:p-9">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#668077]">A message for you</p>
+                <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-[-0.04em] text-[#173c34]">{settings.welcomeVideoTitle || "A warm welcome from the team."}</h2>
+                <p className="mt-4 max-w-md text-sm leading-6 text-[#60786e]">Take a moment to hear directly from the people who are excited to have you here.</p>
+              </div>
+              <div className="aspect-video bg-[#102c25]">
+                {welcomeVideo.kind === "embed" ? (
+                  <iframe title={settings.welcomeVideoTitle || "Welcome video"} src={welcomeVideo.src} className="h-full w-full border-0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                ) : (
+                  <video className="h-full w-full bg-[#102c25] object-contain" controls preload="metadata" src={welcomeVideo.src}><track kind="captions" /></video>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_294px]">
           <div>

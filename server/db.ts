@@ -298,6 +298,8 @@ export async function updateOnboardingSettings(input: {
   companyName: string;
   welcomeMessage: string;
   logoUrl: string | null;
+  welcomeVideoUrl: string | null;
+  welcomeVideoTitle: string | null;
   durationDays: number;
 }) {
   const db = await requireDb();

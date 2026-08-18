@@ -27,6 +27,20 @@ describe("role-separated onboarding access", () => {
     await expect(caller.admin.overview()).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("prevents new-hire users from updating the welcome video configuration", async () => {
+    const caller = appRouter.createCaller(contextFor("user"));
+    await expect(
+      caller.admin.saveSettings({
+        companyName: "Nexus",
+        welcomeMessage: "Welcome aboard.",
+        logoUrl: null,
+        welcomeVideoUrl: "https://www.youtube.com/watch?v=welcome123",
+        welcomeVideoTitle: "A note from the team",
+        durationDays: 30,
+      })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
   it("prevents administrators from reaching new-hire APIs", async () => {
     const caller = appRouter.createCaller(contextFor("admin"));
     await expect(caller.onboarding.dashboard()).rejects.toMatchObject({ code: "FORBIDDEN" });

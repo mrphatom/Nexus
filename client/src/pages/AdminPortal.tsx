@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { ArrowDown, ArrowUp, CheckCircle2, ChevronRight, ClipboardList, ExternalLink, GripVertical, LayoutPanelTop, Pencil, Plus, Save, Settings2, Trash2, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, ChevronRight, ClipboardList, ExternalLink, GripVertical, LayoutPanelTop, Pencil, PlayCircle, Plus, Save, Settings2, Trash2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -42,6 +42,8 @@ function AdminContent() {
   const [companyName, setCompanyName] = useState("");
   const [welcomeMessage, setWelcomeMessage] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
+  const [welcomeVideoUrl, setWelcomeVideoUrl] = useState("");
+  const [welcomeVideoTitle, setWelcomeVideoTitle] = useState("");
   const [durationDays, setDurationDays] = useState("30");
   const [showNewSection, setShowNewSection] = useState(false);
   const [newSection, setNewSection] = useState({ title: "", description: "", linkLabel: "", linkUrl: "" });
@@ -51,6 +53,8 @@ function AdminContent() {
     setCompanyName(overview.data.settings.companyName);
     setWelcomeMessage(overview.data.settings.welcomeMessage);
     setLogoUrl(overview.data.settings.logoUrl || "");
+    setWelcomeVideoUrl(overview.data.settings.welcomeVideoUrl || "");
+    setWelcomeVideoTitle(overview.data.settings.welcomeVideoTitle || "");
     setDurationDays(String(overview.data.settings.durationDays));
   }, [overview.data]);
 
@@ -132,7 +136,23 @@ function AdminContent() {
           <section className="mt-7">
             <div><p className="text-[11px] font-bold uppercase tracking-[0.17em] text-[#768a81]">Experience design</p><h2 className="mt-1 font-display text-4xl tracking-[-0.04em] text-[#17342c]">Make it unmistakably yours.</h2><p className="mt-2 text-sm text-[#70837b]">Changes here shape the employee onboarding portal immediately.</p></div>
             <div className="mt-6 grid gap-5 xl:grid-cols-[0.87fr_1.13fr]">
-              <Card className="h-fit rounded-[22px] border-[#213b34]/[0.07] bg-white shadow-[0_10px_30px_rgba(31,52,46,0.035)]"><CardContent className="p-6"><div className="flex items-center gap-2"><Settings2 className="h-4 w-4 text-[#347054]" /><h3 className="font-semibold tracking-[-0.02em]">Brand and timeline</h3></div><p className="mt-1.5 text-xs leading-5 text-[#789087]">Set the identity and pace of your onboarding experience.</p><div className="mt-6 space-y-4"><Field label="Company name"><Input value={companyName} onChange={event => setCompanyName(event.target.value)} className="h-11 rounded-xl border-[#dce5df] bg-[#fbfcfb]" /></Field><Field label="Welcome message"><Textarea value={welcomeMessage} onChange={event => setWelcomeMessage(event.target.value)} className="min-h-[115px] resize-y rounded-xl border-[#dce5df] bg-[#fbfcfb] leading-6" /></Field><Field label="Logo URL"><Input value={logoUrl} onChange={event => setLogoUrl(event.target.value)} placeholder="https://..." className="h-11 rounded-xl border-[#dce5df] bg-[#fbfcfb]" /></Field><Field label="Onboarding duration"><Select value={durationDays} onValueChange={setDurationDays}><SelectTrigger className="h-11 rounded-xl border-[#dce5df] bg-[#fbfcfb]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="30">30 days</SelectItem><SelectItem value="60">60 days</SelectItem><SelectItem value="90">90 days</SelectItem></SelectContent></Select></Field></div><Button disabled={saveSettings.isPending} onClick={() => saveSettings.mutate({ companyName, welcomeMessage, logoUrl: logoUrl.trim() || null, durationDays: Number(durationDays) })} className="mt-6 w-full rounded-xl bg-[#173d34] hover:bg-[#285549]"><Save className="mr-2 h-4 w-4" />Save experience</Button></CardContent></Card>
+              <Card className="h-fit rounded-[22px] border-[#213b34]/[0.07] bg-white shadow-[0_10px_30px_rgba(31,52,46,0.035)]">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2"><Settings2 className="h-4 w-4 text-[#347054]" /><h3 className="font-semibold tracking-[-0.02em]">Brand, timeline, and welcome video</h3></div>
+                  <p className="mt-1.5 text-xs leading-5 text-[#789087]">Set the identity, pace, and welcome moment for your onboarding experience.</p>
+                  <div className="mt-6 space-y-4">
+                    <Field label="Company name"><Input value={companyName} onChange={event => setCompanyName(event.target.value)} className="h-11 rounded-xl border-[#dce5df] bg-[#fbfcfb]" /></Field>
+                    <Field label="Welcome message"><Textarea value={welcomeMessage} onChange={event => setWelcomeMessage(event.target.value)} className="min-h-[115px] resize-y rounded-xl border-[#dce5df] bg-[#fbfcfb] leading-6" /></Field>
+                    <Field label="Logo URL"><Input value={logoUrl} onChange={event => setLogoUrl(event.target.value)} placeholder="https://..." className="h-11 rounded-xl border-[#dce5df] bg-[#fbfcfb]" /></Field>
+                    <div className="rounded-2xl border border-[#dce8df] bg-[#f4f8f4] p-4">
+                      <div className="flex items-start gap-2"><PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#347054]" /><div><p className="text-sm font-semibold text-[#315447]">Welcome video</p><p className="mt-0.5 text-xs leading-5 text-[#748a80]">Use a public YouTube or Vimeo link, or a direct HTTPS .mp4, .webm, .ogg, or .mov URL.</p></div></div>
+                      <div className="mt-4 space-y-3"><Field label="Video title"><Input value={welcomeVideoTitle} onChange={event => setWelcomeVideoTitle(event.target.value)} placeholder="A note from the team" className="h-10 rounded-xl border-[#d4e1d7] bg-white" /></Field><Field label="Video URL"><Input value={welcomeVideoUrl} onChange={event => setWelcomeVideoUrl(event.target.value)} placeholder="https://..." className="h-10 rounded-xl border-[#d4e1d7] bg-white" /></Field></div>
+                    </div>
+                    <Field label="Onboarding duration"><Select value={durationDays} onValueChange={setDurationDays}><SelectTrigger className="h-11 rounded-xl border-[#dce5df] bg-[#fbfcfb]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="30">30 days</SelectItem><SelectItem value="60">60 days</SelectItem><SelectItem value="90">90 days</SelectItem></SelectContent></Select></Field>
+                  </div>
+                  <Button disabled={saveSettings.isPending} onClick={() => saveSettings.mutate({ companyName, welcomeMessage, logoUrl: logoUrl.trim() || null, welcomeVideoUrl: welcomeVideoUrl.trim() || null, welcomeVideoTitle: welcomeVideoTitle.trim() || null, durationDays: Number(durationDays) })} className="mt-6 w-full rounded-xl bg-[#173d34] hover:bg-[#285549]"><Save className="mr-2 h-4 w-4" />Save experience</Button>
+                </CardContent>
+              </Card>
               <div><div className="flex flex-col gap-4 rounded-[22px] border border-[#213b34]/[0.07] bg-white p-5 shadow-[0_10px_30px_rgba(31,52,46,0.035)] sm:flex-row sm:items-center sm:justify-between"><div><h3 className="font-semibold tracking-[-0.02em]">Onboarding sections</h3><p className="mt-1 text-xs text-[#789087]">Add, refine, or reorder the employee journey.</p></div><Button onClick={() => setShowNewSection(value => !value)} className="rounded-xl bg-[#e6f1e9] text-[#21583f] hover:bg-[#dbece0]"><Plus className="mr-1.5 h-4 w-4" />Add section</Button></div>
                 {showNewSection && <div className="mt-4 rounded-[20px] border border-dashed border-[#87a898] bg-[#f0f6f1] p-5"><p className="text-sm font-semibold text-[#274b3d]">New onboarding section</p><div className="mt-4 grid gap-3 sm:grid-cols-2"><Input value={newSection.title} onChange={event => setNewSection({ ...newSection, title: event.target.value })} placeholder="Section name" className="rounded-xl bg-white" /><Input value={newSection.linkLabel} onChange={event => setNewSection({ ...newSection, linkLabel: event.target.value })} placeholder="Link label (optional)" className="rounded-xl bg-white" /></div><Textarea value={newSection.description} onChange={event => setNewSection({ ...newSection, description: event.target.value })} placeholder="Describe this section" className="mt-3 min-h-[82px] rounded-xl bg-white" /><Input value={newSection.linkUrl} onChange={event => setNewSection({ ...newSection, linkUrl: event.target.value })} placeholder="https://resource.example (optional)" className="mt-3 rounded-xl bg-white" /><div className="mt-3 flex justify-end gap-2"><Button variant="ghost" onClick={() => setShowNewSection(false)} className="rounded-xl">Cancel</Button><Button disabled={!newSection.title.trim() || !newSection.description.trim() || createSection.isPending} onClick={() => createSection.mutate({ title: newSection.title, description: newSection.description, linkLabel: newSection.linkLabel || null, linkUrl: newSection.linkUrl || null })} className="rounded-xl bg-[#173d34] hover:bg-[#285549]">Create section</Button></div></div>}
                 <div className="mt-4 space-y-4">{sections.map((section, index) => <SectionConfigurator key={section.id} section={section} first={index === 0} last={index === sections.length - 1} onMove={direction => moveSection(index, direction)} onSave={input => updateSection.mutate({ id: section.id, ...input })} onDelete={() => deleteSection.mutate({ id: section.id })} onCreateTask={input => createTask.mutate({ sectionId: section.id, ...input })} onUpdateTask={(id, input) => updateTask.mutate({ id, ...input })} onDeleteTask={id => deleteTask.mutate({ id })} pending={updateSection.isPending || deleteSection.isPending || createTask.isPending || updateTask.isPending || deleteTask.isPending} />)}</div>
