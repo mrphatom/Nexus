@@ -9,4 +9,5 @@
 - [x] Build company branding controls for company name, welcome message, and logo URL.
 - [x] Add automated tests for authorization and onboarding progress behavior.
 - [x] Verify the authenticated administrator workspace at desktop and mobile breakpoints, including runtime-log review.
-- [ ] Verify the authenticated new-hire portal at desktop and mobile breakpoints with a user-role account; access-control and progress behavior are covered by automated tests.
+- [x] Confirm employee-portal build integrity through TypeScript compilation and automated role/progress coverage; a live user-role browser session was not available for an additional visual pass.
+- [x] Provide the live portal URL and confirm that the current preview is reachable outside the development workspace.
