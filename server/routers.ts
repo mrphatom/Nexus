@@ -1,28 +1,110 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
+import {
+  createSection,
+  createTask,
+  deleteSection,
+  deleteTask,
+  getAdminOverview,
+  getEmployeeDashboard,
+  reorderSections,
+  setTaskCompletion,
+  updateOnboardingSettings,
+  updateSection,
+  updateTask,
+} from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Administrator access is required." });
+  }
+  return next({ ctx });
+});
+
+const employeeProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "user") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "New-hire access is required." });
+  }
+  return next({ ctx });
+});
+
+const sectionInput = z.object({
+  title: z.string().trim().min(1).max(160),
+  description: z.string().trim().min(1).max(4000),
+  linkLabel: z.string().trim().max(120).nullable().default(null),
+  linkUrl: z.string().trim().url().max(2048).nullable().default(null),
+});
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      return { success: true } as const;
     }),
   }),
-
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  onboarding: router({
+    dashboard: employeeProcedure.query(({ ctx }) => getEmployeeDashboard(ctx.user.id)),
+    setTaskCompletion: employeeProcedure
+      .input(z.object({ taskId: z.number().int().positive(), complete: z.boolean() }))
+      .mutation(({ ctx, input }) => setTaskCompletion(ctx.user.id, input.taskId, input.complete)),
+  }),
+  admin: router({
+    overview: adminProcedure.query(() => getAdminOverview()),
+    saveSettings: adminProcedure
+      .input(
+        z.object({
+          companyName: z.string().trim().min(1).max(120),
+          welcomeMessage: z.string().trim().min(1).max(4000),
+          logoUrl: z.string().trim().url().max(2048).nullable(),
+          durationDays: z.number().int().min(1).max(365),
+        })
+      )
+      .mutation(({ input }) => updateOnboardingSettings(input)),
+    createSection: adminProcedure.input(sectionInput).mutation(({ input }) => createSection(input)),
+    updateSection: adminProcedure
+      .input(z.object({ id: z.number().int().positive(), ...sectionInput.shape }))
+      .mutation(({ input }) => {
+        const { id, ...values } = input;
+        return updateSection(id, values);
+      }),
+    deleteSection: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(({ input }) => deleteSection(input.id)),
+    reorderSections: adminProcedure
+      .input(z.object({ sectionIds: z.array(z.number().int().positive()) }))
+      .mutation(({ input }) => reorderSections(input.sectionIds)),
+    createTask: adminProcedure
+      .input(
+        z.object({
+          sectionId: z.number().int().positive(),
+          title: z.string().trim().min(1).max(200),
+          description: z.string().trim().max(4000).nullable(),
+        })
+      )
+      .mutation(({ input }) => createTask(input)),
+    updateTask: adminProcedure
+      .input(
+        z.object({
+          id: z.number().int().positive(),
+          title: z.string().trim().min(1).max(200),
+          description: z.string().trim().max(4000).nullable(),
+        })
+      )
+      .mutation(({ input }) => {
+        const { id, ...values } = input;
+        return updateTask(id, values);
+      }),
+    deleteTask: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(({ input }) => deleteTask(input.id)),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
