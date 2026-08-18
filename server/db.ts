@@ -154,11 +154,18 @@ async function getContent() {
 
 export async function getOrganizationOnboardingContent(organizationId: number) {
   const db = await requireDb();
-  const [settings] = await db
+  let [settings] = await db
     .select()
     .from(onboardingSettings)
     .where(eq(onboardingSettings.organizationId, organizationId))
     .limit(1);
+  if (!settings) {
+    await db.insert(onboardingSettings).values({ ...DEFAULT_SETTINGS, organizationId });
+    await db.insert(onboardingSections).values(DEFAULT_SECTIONS.map((section, position) => ({ organizationId, title: section.title, description: section.description, position })));
+    const createdSections = await db.select().from(onboardingSections).where(eq(onboardingSections.organizationId, organizationId)).orderBy(asc(onboardingSections.position));
+    await db.insert(onboardingTasks).values(createdSections.flatMap(section => (DEFAULT_SECTIONS.find(item => item.title === section.title)?.tasks ?? []).map((title, position) => ({ sectionId: section.id, title, position }))));
+    [settings] = await db.select().from(onboardingSettings).where(eq(onboardingSettings.organizationId, organizationId)).limit(1);
+  }
   const sections = await db
     .select()
     .from(onboardingSections)
@@ -171,7 +178,7 @@ export async function getOrganizationOnboardingContent(organizationId: number) {
         .where(inArray(onboardingTasks.sectionId, sections.map(section => section.id)))
         .orderBy(asc(onboardingTasks.position))
     : [];
-  return { settings, sections, tasks };
+  return { settings: settings!, sections, tasks };
 }
 
 function assembleSections(
