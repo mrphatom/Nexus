@@ -1,5 +1,6 @@
 import { asc, count, eq, inArray } from "drizzle-orm";
 import {
+  employeeOnboardings,
   integrationConfigs,
   learningChecks,
   learningCompletions,
@@ -7,6 +8,7 @@ import {
   notificationDeliveries,
   notificationRules,
   onboardingDocuments,
+  users,
 } from "../../drizzle/schema";
 import { getDb } from "../db";
 import type { OrganizationContext } from "./documents";
@@ -93,6 +95,14 @@ export async function getAnalyticsOverview(context: OrganizationContext) {
     db.select({ value: count() }).from(notificationDeliveries).where(eq(notificationDeliveries.organizationId, context.organizationId)),
   ]);
   return { documentCount: Number(documents[0]?.value ?? 0), learningModuleCount: Number(modules[0]?.value ?? 0), notificationRuleCount: Number(rules[0]?.value ?? 0), notificationDeliveryCount: Number(deliveries[0]?.value ?? 0) };
+}
+
+export async function getDepartmentCompletionReport(context: OrganizationContext) {
+  const db = await requireDb();
+  const rows = await db.select({ department: users.department, completedAt: employeeOnboardings.completedAt }).from(employeeOnboardings).innerJoin(users, eq(users.id, employeeOnboardings.userId)).where(eq(employeeOnboardings.organizationId, context.organizationId));
+  const groups = new Map<string, { department: string; total: number; completed: number }>();
+  rows.forEach(row => { const department = row.department || "Unassigned"; const item = groups.get(department) || { department, total: 0, completed: 0 }; item.total += 1; if (row.completedAt) item.completed += 1; groups.set(department, item); });
+  return Array.from(groups.values()).map(item => ({ ...item, completionRate: item.total ? Math.round((item.completed / item.total) * 100) : 0 }));
 }
 
 export async function generateOnboardingDraft(context: OrganizationContext, request: string) {

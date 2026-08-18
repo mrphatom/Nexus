@@ -3,7 +3,7 @@ import { z } from "zod";
 import { protectedProcedure, router } from "../_core/trpc";
 import { acknowledgeDocument, getOrganizationContext, listOrganizationDocuments, registerDocument } from "./documents";
 import { canManageOrganization } from "./tenantPolicy";
-import { completeLearningModule, createLearningCheck, createLearningModule, createNotificationRule, generateOnboardingDraft, getAnalyticsOverview, listIntegrationConfigs, listLearningModules, listNotificationRules, saveIntegrationConfig } from "./operations";
+import { completeLearningModule, createLearningCheck, createLearningModule, createNotificationRule, generateOnboardingDraft, getAnalyticsOverview, getDepartmentCompletionReport, listIntegrationConfigs, listLearningModules, listNotificationRules, saveIntegrationConfig } from "./operations";
 
 const organizationProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   const organization = await getOrganizationContext(ctx.user);
@@ -43,6 +43,7 @@ export const enterpriseRouter = router({
     createCheck: organizationAdminProcedure.input(z.object({ moduleId: z.number().int().positive(), prompt: z.string().trim().min(1).max(2000), options: z.array(z.string().trim().min(1).max(240)).min(2).max(6), correctOption: z.number().int().min(0).max(5) })).mutation(({ ctx, input }) => { if (input.correctOption >= input.options.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Correct answer must reference an available option." }); return createLearningCheck(ctx.organization, input.moduleId, input); }),
   }),
   analytics: organizationAdminProcedure.query(({ ctx }) => getAnalyticsOverview(ctx.organization)),
+  departmentReport: organizationAdminProcedure.query(({ ctx }) => getDepartmentCompletionReport(ctx.organization)),
   ai: router({
     draft: organizationAdminProcedure.input(z.object({ request: z.string().trim().min(8).max(4000) })).mutation(({ ctx, input }) => generateOnboardingDraft(ctx.organization, input.request)),
   }),
