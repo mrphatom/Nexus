@@ -14,3 +14,25 @@
 - [x] Add protected welcome-video configuration fields and administrative update controls.
 - [x] Display the configured welcome video elegantly on the new-hire dashboard.
 - [x] Add automated URL-presentation and authorization coverage, plus baseline administrator visual validation for the welcome-video experience.
+- [ ] Define and implement secure multi-company tenancy and company-scoped administrator access.
+- [x] Add document management with upload references, employee acknowledgement, electronic-signature records, completion tracking, and access controls.
+- [ ] Add reminder processing and administrator-visible queued, sent, skipped, and failed delivery history after provider credentials are configured.
+- [x] Add configurable onboarding notification rules and a secure integration/webhook foundation.
+- [x] Add a scoped Gemini-powered assistant that reduces administrative work without exposing cross-company data.
+- [ ] Add exportable onboarding completion reports and role or department completion views.
+- [x] Add company-scoped operational analytics for documents, learning, and automation configuration.
+- [ ] Complete learning knowledge-check authoring and answer submission in the administrator and employee interfaces.
+- [x] Add learning modules and completion tracking with protected server-side score validation.
+- [x] Add mobile-first PWA installation and offline-safe experience support.
+- [x] Add enterprise documentation, security review, automated quality checks, and GitHub-ready repository materials.
+- [ ] Create the requested Nexus GitHub repository and push the completed code after user confirmation.
+- [x] Use internal typed-name acknowledgements with timestamp and session audit records rather than external legally binding signatures.
+- [ ] Build Email, SMS, Slack, and Teams delivery adapters with configuration that remains disabled until provider credentials are supplied.
+- [x] Use the enabled Gemini connection only for company-scoped administrative drafting, summarization, and onboarding-risk assistance.
+- [ ] Create the final Nexus repository as a public GitHub repository after the user’s final push confirmation.
+- [ ] Resolve or explicitly triage the production dependency audit findings before a public production release.
+- [ ] Configure and validate Resend email delivery after the API key and verified sender domain are supplied.
+- [ ] Configure and validate Twilio SMS delivery after account credentials, messaging service or sender number are supplied.
+- [ ] Add Slack and Teams adapters that accept only user-provided workspace webhook destinations.
+- [x] Document buyer-supplied notification variable names and setup formats without committing a credential file or activating live delivery.
+- [x] Obtain approval for the enterprise expansion specification and ADR before implementing architectural changes.
