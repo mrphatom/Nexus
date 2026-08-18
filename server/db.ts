@@ -152,6 +152,28 @@ async function getContent() {
   return { settings, sections, tasks };
 }
 
+export async function getOrganizationOnboardingContent(organizationId: number) {
+  const db = await requireDb();
+  const [settings] = await db
+    .select()
+    .from(onboardingSettings)
+    .where(eq(onboardingSettings.organizationId, organizationId))
+    .limit(1);
+  const sections = await db
+    .select()
+    .from(onboardingSections)
+    .where(eq(onboardingSections.organizationId, organizationId))
+    .orderBy(asc(onboardingSections.position));
+  const tasks = sections.length
+    ? await db
+        .select()
+        .from(onboardingTasks)
+        .where(inArray(onboardingTasks.sectionId, sections.map(section => section.id)))
+        .orderBy(asc(onboardingTasks.position))
+    : [];
+  return { settings, sections, tasks };
+}
+
 function assembleSections(
   sections: Awaited<ReturnType<typeof getContent>>["sections"],
   tasks: Awaited<ReturnType<typeof getContent>>["tasks"],

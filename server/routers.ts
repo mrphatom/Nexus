@@ -8,6 +8,7 @@ import {
   deleteTask,
   getAdminOverview,
   getEmployeeDashboard,
+  getOrganizationOnboardingContent,
   reorderSections,
   setTaskCompletion,
   updateOnboardingSettings,
@@ -18,6 +19,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { enterpriseRouter } from "./enterprise/router";
+import { getOrganizationContext } from "./enterprise/documents";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") {
@@ -52,6 +54,10 @@ export const appRouter = router({
     }),
   }),
   onboarding: router({
+    organizationContent: protectedProcedure.query(async ({ ctx }) => {
+      const organization = await getOrganizationContext(ctx.user);
+      return getOrganizationOnboardingContent(organization.organizationId);
+    }),
     dashboard: employeeProcedure.query(({ ctx }) => getEmployeeDashboard(ctx.user.id)),
     setTaskCompletion: employeeProcedure
       .input(z.object({ taskId: z.number().int().positive(), complete: z.boolean() }))

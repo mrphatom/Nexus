@@ -1,4 +1,4 @@
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, inArray } from "drizzle-orm";
 import {
   integrationConfigs,
   learningChecks,
@@ -50,7 +50,14 @@ export async function listLearningModules(context: OrganizationContext, userId: 
   const db = await requireDb();
   const modules = await db.select().from(learningModules).where(eq(learningModules.organizationId, context.organizationId)).orderBy(asc(learningModules.position));
   const completions = await db.select().from(learningCompletions).where(eq(learningCompletions.userId, userId));
-  return modules.map(module => ({ ...module, completedAt: completions.find(item => item.learningModuleId === module.id)?.completedAt ?? null }));
+  const checks = modules.length
+    ? await db.select().from(learningChecks).where(inArray(learningChecks.learningModuleId, modules.map(module => module.id))).orderBy(asc(learningChecks.position))
+    : [];
+  return modules.map(module => ({
+    ...module,
+    completedAt: completions.find(item => item.learningModuleId === module.id)?.completedAt ?? null,
+    checks: checks.filter(check => check.learningModuleId === module.id).map(check => ({ id: check.id, prompt: check.prompt, options: JSON.parse(check.optionsJson) as string[], position: check.position })),
+  }));
 }
 
 export async function createLearningModule(context: OrganizationContext, input: { title: string; description: string; resourceUrl: string | null; videoUrl: string | null }) {

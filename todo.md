@@ -36,3 +36,7 @@
 - [ ] Add Slack and Teams adapters that accept only user-provided workspace webhook destinations.
 - [x] Document buyer-supplied notification variable names and setup formats without committing a credential file or activating live delivery.
 - [x] Obtain approval for the enterprise expansion specification and ADR before implementing architectural changes.
+- [ ] Apply company-scoped authorization to original onboarding settings, sections, tasks, employee assignments, and completion records.
+- [ ] Add employee role or department metadata and exportable organization-scoped onboarding completion reporting.
+- [ ] Add learning knowledge-check authoring, answer submission, scoring display, and completion gating in the enterprise workspace.
+- [ ] Resume the refactor from checkpoint 67b3dea2 with organization-scoped onboarding behavior, department reporting exports, and complete learning knowledge-check interfaces.
