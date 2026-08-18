@@ -58,13 +58,22 @@ export const appRouter = router({
       const organization = await getOrganizationContext(ctx.user);
       return getOrganizationOnboardingContent(organization.organizationId);
     }),
-    dashboard: employeeProcedure.query(({ ctx }) => getEmployeeDashboard(ctx.user.id)),
+    dashboard: employeeProcedure.query(async ({ ctx }) => {
+      const organization = await getOrganizationContext(ctx.user);
+      return getEmployeeDashboard(ctx.user.id, organization.organizationId);
+    }),
     setTaskCompletion: employeeProcedure
       .input(z.object({ taskId: z.number().int().positive(), complete: z.boolean() }))
-      .mutation(({ ctx, input }) => setTaskCompletion(ctx.user.id, input.taskId, input.complete)),
+      .mutation(async ({ ctx, input }) => {
+        const organization = await getOrganizationContext(ctx.user);
+        return setTaskCompletion(ctx.user.id, input.taskId, input.complete, organization.organizationId);
+      }),
   }),
   admin: router({
-    overview: adminProcedure.query(() => getAdminOverview()),
+    overview: adminProcedure.query(async ({ ctx }) => {
+      const organization = await getOrganizationContext(ctx.user);
+      return getAdminOverview(organization.organizationId);
+    }),
     saveSettings: adminProcedure
       .input(
         z.object({
@@ -76,8 +85,14 @@ export const appRouter = router({
           durationDays: z.number().int().min(1).max(365),
         })
       )
-      .mutation(({ input }) => updateOnboardingSettings(input)),
-    createSection: adminProcedure.input(sectionInput).mutation(({ input }) => createSection(input)),
+      .mutation(async ({ ctx, input }) => {
+        const organization = await getOrganizationContext(ctx.user);
+        return updateOnboardingSettings(input, organization.organizationId);
+      }),
+    createSection: adminProcedure.input(sectionInput).mutation(async ({ ctx, input }) => {
+      const organization = await getOrganizationContext(ctx.user);
+      return createSection(input, organization.organizationId);
+    }),
     updateSection: adminProcedure
       .input(z.object({ id: z.number().int().positive(), ...sectionInput.shape }))
       .mutation(({ input }) => {

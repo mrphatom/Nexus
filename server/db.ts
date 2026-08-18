@@ -200,29 +200,29 @@ function assembleSections(
   });
 }
 
-async function ensureEmployeeOnboarding(userId: number) {
+async function ensureEmployeeOnboarding(userId: number, organizationId?: number) {
   const db = await requireDb();
   let [onboarding] = await db
     .select()
     .from(employeeOnboardings)
-    .where(eq(employeeOnboardings.userId, userId))
+    .where(organizationId ? and(eq(employeeOnboardings.userId, userId), eq(employeeOnboardings.organizationId, organizationId)) : eq(employeeOnboardings.userId, userId))
     .limit(1);
   if (!onboarding) {
-    await db.insert(employeeOnboardings).values({ userId, startDate: new Date() });
+    await db.insert(employeeOnboardings).values({ userId, organizationId, startDate: new Date() });
     [onboarding] = await db
       .select()
       .from(employeeOnboardings)
-      .where(eq(employeeOnboardings.userId, userId))
+      .where(organizationId ? and(eq(employeeOnboardings.userId, userId), eq(employeeOnboardings.organizationId, organizationId)) : eq(employeeOnboardings.userId, userId))
       .limit(1);
   }
   return onboarding!;
 }
 
-export async function getEmployeeDashboard(userId: number) {
+export async function getEmployeeDashboard(userId: number, organizationId?: number) {
   const db = await requireDb();
   const [{ settings, sections, tasks }, onboarding] = await Promise.all([
-    getContent(),
-    ensureEmployeeOnboarding(userId),
+    organizationId ? getOrganizationOnboardingContent(organizationId) : getContent(),
+    ensureEmployeeOnboarding(userId, organizationId),
   ]);
   const completions = await db
     .select({ taskId: taskCompletions.taskId })
@@ -257,9 +257,9 @@ export async function getEmployeeDashboard(userId: number) {
   };
 }
 
-export async function setTaskCompletion(userId: number, taskId: number, complete: boolean) {
+export async function setTaskCompletion(userId: number, taskId: number, complete: boolean, organizationId?: number) {
   const db = await requireDb();
-  const onboarding = await ensureEmployeeOnboarding(userId);
+  const onboarding = await ensureEmployeeOnboarding(userId, organizationId);
   const [task] = await db.select().from(onboardingTasks).where(eq(onboardingTasks.id, taskId)).limit(1);
   if (!task) throw new Error("Task not found");
 
@@ -278,12 +278,12 @@ export async function setTaskCompletion(userId: number, taskId: number, complete
         )
       );
   }
-  return getEmployeeDashboard(userId);
+  return getEmployeeDashboard(userId, organizationId);
 }
 
-export async function getAdminOverview() {
+export async function getAdminOverview(organizationId?: number) {
   const db = await requireDb();
-  const { settings, sections, tasks } = await getContent();
+  const { settings, sections, tasks } = organizationId ? await getOrganizationOnboardingContent(organizationId) : await getContent();
   const employees = await db
     .select({
       id: employeeOnboardings.id,
@@ -295,7 +295,7 @@ export async function getAdminOverview() {
     })
     .from(employeeOnboardings)
     .innerJoin(users, eq(employeeOnboardings.userId, users.id))
-    .where(eq(users.role, "user"))
+    .where(organizationId ? and(eq(users.role, "user"), eq(employeeOnboardings.organizationId, organizationId)) : eq(users.role, "user"))
     .orderBy(desc(employeeOnboardings.startDate));
   const completionRows = employees.length
     ? await db
@@ -330,9 +330,9 @@ export async function updateOnboardingSettings(input: {
   welcomeVideoUrl: string | null;
   welcomeVideoTitle: string | null;
   durationDays: number;
-}) {
+}, organizationId?: number) {
   const db = await requireDb();
-  const settings = await ensureDefaultOnboarding();
+  const settings = organizationId ? (await getOrganizationOnboardingContent(organizationId)).settings : await ensureDefaultOnboarding();
   await db.update(onboardingSettings).set(input).where(eq(onboardingSettings.id, settings.id));
 }
 
@@ -341,13 +341,14 @@ export async function createSection(input: {
   description: string;
   linkLabel: string | null;
   linkUrl: string | null;
-}) {
+}, organizationId?: number) {
   const db = await requireDb();
-  await ensureDefaultOnboarding();
+  if (organizationId) await getOrganizationOnboardingContent(organizationId); else await ensureDefaultOnboarding();
   const [last] = await db
     .select({ position: sql<number>`coalesce(max(${onboardingSections.position}), -1)` })
-    .from(onboardingSections);
-  await db.insert(onboardingSections).values({ ...input, position: Number(last?.position ?? -1) + 1 });
+    .from(onboardingSections)
+    .where(organizationId ? eq(onboardingSections.organizationId, organizationId) : undefined);
+  await db.insert(onboardingSections).values({ ...input, organizationId, position: Number(last?.position ?? -1) + 1 });
 }
 
 export async function updateSection(
