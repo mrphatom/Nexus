@@ -262,6 +262,10 @@ export async function setTaskCompletion(userId: number, taskId: number, complete
   const onboarding = await ensureEmployeeOnboarding(userId, organizationId);
   const [task] = await db.select().from(onboardingTasks).where(eq(onboardingTasks.id, taskId)).limit(1);
   if (!task) throw new Error("Task not found");
+  if (organizationId) {
+    const content = await getOrganizationOnboardingContent(organizationId);
+    if (!content.tasks.some(item => item.id === taskId)) throw new Error("Task not found in the active organization");
+  }
 
   if (complete) {
     await db
@@ -353,14 +357,19 @@ export async function createSection(input: {
 
 export async function updateSection(
   sectionId: number,
-  input: { title: string; description: string; linkLabel: string | null; linkUrl: string | null }
+  input: { title: string; description: string; linkLabel: string | null; linkUrl: string | null },
+  organizationId?: number
 ) {
   const db = await requireDb();
-  await db.update(onboardingSections).set(input).where(eq(onboardingSections.id, sectionId));
+  await db.update(onboardingSections).set(input).where(organizationId ? and(eq(onboardingSections.id, sectionId), eq(onboardingSections.organizationId, organizationId)) : eq(onboardingSections.id, sectionId));
 }
 
-export async function deleteSection(sectionId: number) {
+export async function deleteSection(sectionId: number, organizationId?: number) {
   const db = await requireDb();
+  if (organizationId) {
+    const [section] = await db.select({ id: onboardingSections.id }).from(onboardingSections).where(and(eq(onboardingSections.id, sectionId), eq(onboardingSections.organizationId, organizationId))).limit(1);
+    if (!section) throw new Error("Section not found in the active organization");
+  }
   const tasks = await db
     .select({ id: onboardingTasks.id })
     .from(onboardingTasks)
@@ -373,9 +382,9 @@ export async function deleteSection(sectionId: number) {
   await db.delete(onboardingSections).where(eq(onboardingSections.id, sectionId));
 }
 
-export async function reorderSections(sectionIds: number[]) {
+export async function reorderSections(sectionIds: number[], organizationId?: number) {
   const db = await requireDb();
-  const sections = await db.select({ id: onboardingSections.id }).from(onboardingSections);
+  const sections = await db.select({ id: onboardingSections.id }).from(onboardingSections).where(organizationId ? eq(onboardingSections.organizationId, organizationId) : undefined);
   if (
     sections.length !== sectionIds.length ||
     new Set(sectionIds).size !== sectionIds.length ||
@@ -391,12 +400,12 @@ export async function reorderSections(sectionIds: number[]) {
   });
 }
 
-export async function createTask(input: { sectionId: number; title: string; description: string | null }) {
+export async function createTask(input: { sectionId: number; title: string; description: string | null }, organizationId?: number) {
   const db = await requireDb();
   const [section] = await db
     .select({ id: onboardingSections.id })
     .from(onboardingSections)
-    .where(eq(onboardingSections.id, input.sectionId))
+    .where(organizationId ? and(eq(onboardingSections.id, input.sectionId), eq(onboardingSections.organizationId, organizationId)) : eq(onboardingSections.id, input.sectionId))
     .limit(1);
   if (!section) throw new Error("Section not found");
   const [last] = await db
@@ -409,13 +418,17 @@ export async function createTask(input: { sectionId: number; title: string; desc
   });
 }
 
-export async function updateTask(taskId: number, input: { title: string; description: string | null }) {
+export async function updateTask(taskId: number, input: { title: string; description: string | null }, organizationId?: number) {
   const db = await requireDb();
+  const content = organizationId ? await getOrganizationOnboardingContent(organizationId) : null;
+  if (content && !content.tasks.some(task => task.id === taskId)) throw new Error("Task not found in the active organization");
   await db.update(onboardingTasks).set(input).where(eq(onboardingTasks.id, taskId));
 }
 
-export async function deleteTask(taskId: number) {
+export async function deleteTask(taskId: number, organizationId?: number) {
   const db = await requireDb();
+  const content = organizationId ? await getOrganizationOnboardingContent(organizationId) : null;
+  if (content && !content.tasks.some(task => task.id === taskId)) throw new Error("Task not found in the active organization");
   await db.delete(taskCompletions).where(eq(taskCompletions.taskId, taskId));
   await db.delete(onboardingTasks).where(eq(onboardingTasks.id, taskId));
 }

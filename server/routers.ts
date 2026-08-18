@@ -95,16 +95,23 @@ export const appRouter = router({
     }),
     updateSection: adminProcedure
       .input(z.object({ id: z.number().int().positive(), ...sectionInput.shape }))
-      .mutation(({ input }) => {
+      .mutation(async ({ ctx, input }) => {
         const { id, ...values } = input;
-        return updateSection(id, values);
+        const organization = await getOrganizationContext(ctx.user);
+        return updateSection(id, values, organization.organizationId);
       }),
     deleteSection: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
-      .mutation(({ input }) => deleteSection(input.id)),
+      .mutation(async ({ ctx, input }) => {
+        const organization = await getOrganizationContext(ctx.user);
+        return deleteSection(input.id, organization.organizationId);
+      }),
     reorderSections: adminProcedure
       .input(z.object({ sectionIds: z.array(z.number().int().positive()) }))
-      .mutation(({ input }) => reorderSections(input.sectionIds)),
+      .mutation(async ({ ctx, input }) => {
+        const organization = await getOrganizationContext(ctx.user);
+        return reorderSections(input.sectionIds, organization.organizationId);
+      }),
     createTask: adminProcedure
       .input(
         z.object({
@@ -113,7 +120,10 @@ export const appRouter = router({
           description: z.string().trim().max(4000).nullable(),
         })
       )
-      .mutation(({ input }) => createTask(input)),
+      .mutation(async ({ ctx, input }) => {
+        const organization = await getOrganizationContext(ctx.user);
+        return createTask(input, organization.organizationId);
+      }),
     updateTask: adminProcedure
       .input(
         z.object({
@@ -122,13 +132,17 @@ export const appRouter = router({
           description: z.string().trim().max(4000).nullable(),
         })
       )
-      .mutation(({ input }) => {
+      .mutation(async ({ ctx, input }) => {
         const { id, ...values } = input;
-        return updateTask(id, values);
+        const organization = await getOrganizationContext(ctx.user);
+        return updateTask(id, values, organization.organizationId);
       }),
     deleteTask: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
-      .mutation(({ input }) => deleteTask(input.id)),
+      .mutation(async ({ ctx, input }) => {
+        const organization = await getOrganizationContext(ctx.user);
+        return deleteTask(input.id, organization.organizationId);
+      }),
   }),
 });
 
