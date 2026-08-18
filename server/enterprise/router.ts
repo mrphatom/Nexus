@@ -44,6 +44,10 @@ export const enterpriseRouter = router({
   }),
   analytics: organizationAdminProcedure.query(({ ctx }) => getAnalyticsOverview(ctx.organization)),
   departmentReport: organizationAdminProcedure.query(({ ctx }) => getDepartmentCompletionReport(ctx.organization)),
+  departmentReportCsv: organizationAdminProcedure.query(async ({ ctx }) => {
+    const rows = await getDepartmentCompletionReport(ctx.organization);
+    return ["department,total,completed,completionRate", ...rows.map(row => `${JSON.stringify(row.department)},${row.total},${row.completed},${row.completionRate}`)].join("\n");
+  }),
   ai: router({
     draft: organizationAdminProcedure.input(z.object({ request: z.string().trim().min(8).max(4000) })).mutation(({ ctx, input }) => generateOnboardingDraft(ctx.organization, input.request)),
   }),
