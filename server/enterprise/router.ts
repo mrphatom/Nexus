@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, router } from "../_core/trpc";
-import { acknowledgeDocument, getOrganizationContext, listOrganizationDocuments, registerDocument } from "./documents";
+import { acknowledgeDocument, createOrganization, getOrganizationContext, listOrganizationDocuments, listUserOrganizations, registerDocument, setActiveOrganization } from "./documents";
 import { canManageOrganization } from "./tenantPolicy";
 import { completeLearningModule, createLearningCheck, createLearningModule, createNotificationRule, generateOnboardingDraft, getAnalyticsOverview, getDepartmentCompletionReport, listIntegrationConfigs, listLearningModules, listNotificationRules, saveIntegrationConfig } from "./operations";
 
@@ -19,6 +19,15 @@ const organizationAdminProcedure = organizationProcedure.use(({ ctx, next }) => 
 
 export const enterpriseRouter = router({
   context: organizationProcedure.query(({ ctx }) => ctx.organization),
+  organizations: router({
+    list: protectedProcedure.query(({ ctx }) => listUserOrganizations(ctx.user.id)),
+    create: protectedProcedure
+      .input(z.object({ name: z.string().trim().min(1).max(120) }))
+      .mutation(({ ctx, input }) => createOrganization(ctx.user, input.name)),
+    setActive: protectedProcedure
+      .input(z.object({ organizationId: z.number().int().positive() }))
+      .mutation(({ ctx, input }) => setActiveOrganization(ctx.user.id, input.organizationId)),
+  }),
   documents: router({
     list: organizationProcedure.query(({ ctx }) => listOrganizationDocuments(ctx.organization, ctx.user.id)),
     register: organizationAdminProcedure

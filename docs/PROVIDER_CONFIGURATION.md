@@ -1,6 +1,6 @@
 # Provider Configuration Reference
 
-Nexus ships with notification rules and integration records disabled. A buyer activates a channel only after entering its own credentials through the deployment platform’s secure secret manager. The repository intentionally contains no credential file, private webhook destination, sender identity, or production value.
+Nexus ships with notification rules and integration records disabled. A buyer activates a channel only after entering its own credentials through the deployment platform’s secure secret manager. The repository intentionally contains no credential file, private webhook destination, sender identity, or production value. A credential-free copy template is available in [Buyer Environment Template](./ENVIRONMENT_TEMPLATE.md).
 
 ## Required Configuration Names
 

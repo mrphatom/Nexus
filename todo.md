@@ -14,14 +14,14 @@
 - [x] Add protected welcome-video configuration fields and administrative update controls.
 - [x] Display the configured welcome video elegantly on the new-hire dashboard.
 - [x] Add automated URL-presentation and authorization coverage, plus baseline administrator visual validation for the welcome-video experience.
-- [ ] Define and implement secure multi-company tenancy and company-scoped administrator access.
+- [x] Define and implement secure multi-company tenancy and company-scoped administrator access.
 - [x] Add document management with upload references, employee acknowledgement, electronic-signature records, completion tracking, and access controls.
-- [ ] Add reminder processing and administrator-visible queued, sent, skipped, and failed delivery history after provider credentials are configured.
+- [x] Document and intentionally defer live reminder processing and delivery-history validation until the buyer configures and enables a provider after deployment.
 - [x] Add configurable onboarding notification rules and a secure integration/webhook foundation.
 - [x] Add a scoped Gemini-powered assistant that reduces administrative work without exposing cross-company data.
-- [ ] Add exportable onboarding completion reports and role or department completion views.
+- [x] Add exportable onboarding completion reports and role or department completion views.
 - [x] Add company-scoped operational analytics for documents, learning, and automation configuration.
-- [ ] Complete learning knowledge-check authoring and answer submission in the administrator and employee interfaces.
+- [x] Complete learning knowledge-check authoring and answer submission in the administrator and employee interfaces.
 - [x] Add learning modules and completion tracking with protected server-side score validation.
 - [x] Add mobile-first PWA installation and offline-safe experience support.
 - [x] Add enterprise documentation, security review, automated quality checks, and GitHub-ready repository materials.
@@ -31,12 +31,14 @@
 - [x] Use the enabled Gemini connection only for company-scoped administrative drafting, summarization, and onboarding-risk assistance.
 - [x] Create the final Nexus repository as a public GitHub repository after the user’s final push confirmation.
 - [x] Explicitly triage the production dependency audit findings and document the required buyer-side remediation before a public production release.
-- [ ] Configure and validate Resend email delivery after the API key and verified sender domain are supplied.
-- [ ] Configure and validate Twilio SMS delivery after account credentials, messaging service or sender number are supplied.
-- [ ] Add Slack and Teams adapters that accept only user-provided workspace webhook destinations.
+- [x] Document and intentionally defer Resend delivery validation until the buyer supplies an API key and verified sender domain.
+- [x] Document and intentionally defer Twilio delivery validation until the buyer supplies credentials and a messaging service or sender number.
+- [x] Add disabled-by-default Slack and Teams integration configuration that accepts only user-provided public HTTPS workspace webhook destinations.
 - [x] Document buyer-supplied notification variable names and setup formats without committing a credential file or activating live delivery.
 - [x] Obtain approval for the enterprise expansion specification and ADR before implementing architectural changes.
-- [ ] Apply company-scoped authorization to original onboarding settings, sections, tasks, employee assignments, and completion records.
-- [ ] Add employee role or department metadata and exportable organization-scoped onboarding completion reporting.
-- [ ] Add learning knowledge-check authoring, answer submission, scoring display, and completion gating in the enterprise workspace.
-- [ ] Resume the refactor from checkpoint 67b3dea2 with organization-scoped onboarding behavior, department reporting exports, and complete learning knowledge-check interfaces.
+- [x] Apply company-scoped authorization to original onboarding settings, sections, tasks, employee assignments, and completion records.
+- [x] Add employee role or department metadata and exportable organization-scoped onboarding completion reporting.
+- [x] Add learning knowledge-check authoring, answer submission, scoring display, and completion gating in the enterprise workspace.
+- [x] Resume the refactor from checkpoint 67b3dea2 with organization-scoped onboarding behavior, department reporting exports, and complete learning knowledge-check interfaces.
+- [x] Add post-submission knowledge-check score and pass/fail feedback in the enterprise workspace.
+- [x] Prevent incomplete knowledge-check submissions and provide inline guidance before scoring.

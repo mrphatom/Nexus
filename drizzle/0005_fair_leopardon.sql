@@ -1,0 +1,2 @@
+ALTER TABLE `organizationMembers` ADD `active` enum('yes','no') DEFAULT 'yes' NOT NULL;--> statement-breakpoint
+CREATE INDEX `organization_member_active_lookup` ON `organizationMembers` (`userId`,`active`);

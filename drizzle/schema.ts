@@ -1,5 +1,6 @@
 import {
   int,
+  index,
   mysqlEnum,
   mysqlTable,
   text,
@@ -36,10 +37,14 @@ export const organizationMembers = mysqlTable(
     organizationId: int("organizationId").notNull(),
     userId: int("userId").notNull(),
     role: mysqlEnum("role", ["owner", "admin", "member"]).notNull().default("member"),
+    active: mysqlEnum("active", ["yes", "no"]).notNull().default("yes"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("organization_member_unique").on(table.organizationId, table.userId)]
+  table => [
+    uniqueIndex("organization_member_unique").on(table.organizationId, table.userId),
+    index("organization_member_active_lookup").on(table.userId, table.active),
+  ]
 );
 
 export const onboardingSettings = mysqlTable("onboardingSettings", {

@@ -74,8 +74,9 @@ export async function completeLearningModule(context: OrganizationContext, userI
   if (!module || module.organizationId !== context.organizationId) throw new Error("Learning module not found in the active organization");
   const checks = await db.select().from(learningChecks).where(eq(learningChecks.learningModuleId, moduleId));
   const score = checks.length ? scoreKnowledgeCheck(checks.map(check => check.correctOption), answers) : 100;
-  if (score < module.passingScore) throw new Error("Knowledge check score does not meet the required threshold");
+  if (score < module.passingScore) return { score, requiredScore: module.passingScore, passed: false };
   await db.insert(learningCompletions).values({ organizationId: context.organizationId, learningModuleId: moduleId, userId, score }).onDuplicateKeyUpdate({ set: { score, completedAt: new Date() } });
+  return { score, requiredScore: module.passingScore, passed: true };
 }
 
 export async function createLearningCheck(context: OrganizationContext, moduleId: number, input: { prompt: string; options: string[]; correctOption: number }) {
